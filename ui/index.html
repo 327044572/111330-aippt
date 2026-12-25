@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AI一键生成可编辑PPT演示工坊</title>
+  <link rel="stylesheet" href="../kit/ui/kit.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="appShell" class="studio-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-badge">PPT</div>
+        <div class="brand-meta">
+          <div class="brand-title-row">
+            <span class="brand-name">AI 演示工坊</span>
+            <span class="ver-pill" data-kit-text="version">1.0.0</span>
+          </div>
+          <input id="deckTitleInput" class="deck-title-input" type="text" placeholder="未命名演示文稿" title="点击修改演示文稿标题">
+        </div>
+      </div>
+
+      <nav class="step-tabs" role="tablist">
+        <button id="tabGenerate" class="step-tab active" data-step="generate">1. 主题与大纲生成</button>
+        <button id="tabEditor" class="step-tab" data-step="editor">2. 16:9 画布精修 (<span id="slideCountBadge">0</span>页)</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <span id="memberBadge" class="member-badge" title="客户端账号状态">读取中…</span>
+        <button id="btnAiConfig" class="btn btn-ghost" title="配置 5 大 AI 协议与 17 种预设">
+          <span class="dot-status"></span>
+          <span id="activeModelLabel">AI 配置</span>
+        </button>
+        <button id="btnPresent" class="btn btn-ghost" title="全屏放映预览 (F5)">全屏放映</button>
+        <div class="export-group">
+          <button id="btnExportPptx" class="btn btn-primary" title="导出 100% 原生可编辑 PowerPoint / WPS 文件">导出 .pptx</button>
+          <button id="btnExportHtml" class="btn btn-subtle" title="导出独立可放映 HTML 演示文稿">HTML</button>
+          <button id="btnExportMd" class="btn btn-subtle" title="导出 Markdown 大纲">MD</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- STEP 1: Topic / Markdown / Document Generator -->
+    <main id="viewGenerate" class="view-generate">
+      <div class="gen-grid">
+        <section class="gen-main-card">
+          <div class="gen-hero">
+            <h2>输入主题或导入文档，一键生成原生可编辑 PPT</h2>
+            <p>支持 OpenAI / Responses / Claude / Gemini / Ollama 5 大协议流式生成，或免 Key 离线 Markdown 直转，导出 100% PowerPoint &amp; WPS 可编辑 .pptx。</p>
+          </div>
+
+          <div class="form-row">
+            <label for="topicInput">演示主题 / 汇报标题</label>
+            <input id="topicInput" class="input-lg" type="text" placeholder="例如：2026 企业级 AI 智能体落地路线与 ROI 复盘">
+          </div>
+
+          <div class="form-row">
+            <div class="label-between">
+              <label for="sourceInput">补充大纲 / Markdown 笔记 / 文档正文（可选）</label>
+              <div class="inline-tools">
+                <button id="btnImportFile" class="btn btn-xs btn-subtle">导入 .md / .txt / .docx / .pdf</button>
+                <button id="btnFillMdDemo" class="btn btn-xs btn-ghost">填入 Markdown 示例</button>
+              </div>
+            </div>
+            <textarea id="sourceInput" class="textarea-lg" rows="8" placeholder="可粘贴会议纪要、Markdown 笔记（支持 # 标题、- 列表、| 表格 |）或 Word/PDF 文本，AI 将自动提炼为多版式幻灯片……"></textarea>
+          </div>
+
+          <div class="params-grid">
+            <div class="param-item">
+              <label for="slideCountSelect">目标页数</label>
+              <select id="slideCountSelect">
+                <option value="6">6 页（精炼速览）</option>
+                <option value="8" selected>8 页（标准汇报）</option>
+                <option value="10">10 页（深度方案）</option>
+                <option value="12">12 页（完整路演）</option>
+                <option value="16">16 页（大型提案）</option>
+              </select>
+            </div>
+            <div class="param-item">
+              <label for="toneSelect">表达风格</label>
+              <select id="toneSelect">
+                <option value="专业商务" selected>专业商务</option>
+                <option value="麦肯锡咨询">麦肯锡咨询</option>
+                <option value="科技产品发布">科技产品发布</option>
+                <option value="学术严谨">学术严谨</option>
+                <option value="营销种草">营销种草</option>
+              </select>
+            </div>
+            <div class="param-item">
+              <label for="audienceSelect">目标受众</label>
+              <select id="audienceSelect">
+                <option value="管理层与客户" selected>管理层与客户</option>
+                <option value="投资人与合伙人">投资人与合伙人</option>
+                <option value="技术研发团队">技术研发团队</option>
+                <option value="高校师生与评委">高校师生与评委</option>
+                <option value="大众消费者">大众消费者</option>
+              </select>
+            </div>
+            <div class="param-item">
+              <label for="langSelect">输出语言</label>
+              <select id="langSelect">
+                <option value="中文" selected>简体中文</option>
+                <option value="English">English</option>
+                <option value="中英双语">中英双语</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="gen-actions">
+            <button id="btnAiGenerate" class="btn btn-primary btn-xl">AI 流式生成整套 PPT</button>
+            <button id="btnCancelGen" class="btn btn-danger btn-xl hidden">停止生成</button>
+            <button id="btnOfflineConvert" class="btn btn-subtle btn-xl" title="无需 API Key，立即将 Markdown / 文本转为多版式可编辑 PPT">免 Key 离线直转</button>
+            <button id="btnLoadSample" class="btn btn-ghost btn-xl">打开 8 版式样例</button>
+          </div>
+
+          <div id="streamBox" class="stream-box hidden">
+            <div class="stream-head">
+              <span class="stream-dot"></span>
+              <span id="streamStatusText">正在连接 AI 流式生成演示大纲…</span>
+              <span id="streamCounter" class="stream-counter">0 字符</span>
+            </div>
+            <pre id="streamPreview" class="stream-preview"></pre>
+          </div>
+        </section>
+
+        <aside class="gen-side-col">
+          <div class="side-card">
+            <div class="side-card-head">
+              <h3>精选视觉主题（16 套）</h3>
+              <span id="selectedThemeLabel" class="muted-small">商务深蓝</span>
+            </div>
+            <div id="genThemeGrid" class="theme-picker-grid"></div>
+          </div>
+
+          <div class="side-card">
+            <div class="side-card-head">
+              <h3>最近保存的项目</h3>
+              <span id="recentCount" class="muted-small">0 个</span>
+            </div>
+            <div id="recentDecksList" class="recent-list"></div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- STEP 2: Interactive 16:9 Slide Canvas Workspace -->
+    <main id="viewEditor" class="view-editor hidden">
+      <!-- Left: Slide Thumbnails -->
+      <aside class="thumb-sidebar">
+        <div class="thumb-toolbar">
+          <span class="thumb-title">幻灯片列表</span>
+          <button id="btnAddSlide" class="btn btn-xs btn-primary">+ 新增页面</button>
+        </div>
+        <div id="thumbList" class="thumb-list"></div>
+      </aside>
+
+      <!-- Center: Live 16:9 Editable Canvas + Theme Strip + Speaker Notes -->
+      <section class="canvas-workspace">
+        <div class="canvas-topbar">
+          <div class="theme-strip-wrap">
+            <span class="strip-label">主题瞬切</span>
+            <div id="editorThemeStrip" class="theme-strip"></div>
+          </div>
+          <div class="canvas-quick-actions">
+            <button id="btnSlideUp" class="btn btn-xs btn-ghost" title="上移当前页">上移</button>
+            <button id="btnSlideDown" class="btn btn-xs btn-ghost" title="下移当前页">下移</button>
+            <button id="btnSlideDup" class="btn btn-xs btn-ghost" title="复制当前页">复制</button>
+            <button id="btnSlideDel" class="btn btn-xs btn-danger-ghost" title="删除当前页">删除</button>
+          </div>
+        </div>
+
+        <div class="canvas-stage-scroll">
+          <div class="canvas-stage-frame">
+            <div id="liveSlideCanvas" class="live-slide-canvas" aria-label="16:9 实时可编辑幻灯片画布"></div>
+          </div>
+          <div class="canvas-hint">提示：可直接点击画布上的标题、副标题、卡片、KPI 数值、时间轴、表格单元格进行原地编辑，所有修改将实时同步到导出的原生 .pptx 文件中。</div>
+        </div>
+
+        <div class="notes-dock">
+          <div class="notes-dock-head">
+            <span class="notes-label">演讲者备注（自动写入 PPTX 备注页）</span>
+            <button id="btnAiNotes" class="btn btn-xs btn-subtle">AI 一键生成本页备注</button>
+          </div>
+          <textarea id="notesInput" class="notes-textarea" rows="2" placeholder="输入本页口播演讲备注…"></textarea>
+        </div>
+      </section>
+
+      <!-- Right: Layout, Content Structure, Image, AI Polish Inspector -->
+      <aside class="inspector-sidebar">
+        <div class="inspector-section">
+          <h4>页面版式（8 种原生母版）</h4>
+          <div id="layoutGrid" class="layout-grid"></div>
+        </div>
+
+        <div class="inspector-section">
+          <h4>页面元素快捷操作</h4>
+          <div id="structureControls" class="structure-controls"></div>
+        </div>
+
+        <div class="inspector-section">
+          <h4>嵌入配图（PNG / JPEG）</h4>
+          <div id="imageInspector" class="image-inspector">
+            <div class="img-actions">
+              <button id="btnPickImage" class="btn btn-xs btn-subtle">选择本地图片</button>
+              <button id="btnRemoveImage" class="btn btn-xs btn-danger-ghost hidden">移除图片</button>
+            </div>
+            <div id="imgPreviewBox" class="img-preview-box hidden">
+              <img id="imgPreviewEl" alt="slide image">
+              <span id="imgNameLabel" class="muted-small"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="inspector-section">
+          <h4>单页 AI 润色 / 改写</h4>
+          <div class="polish-chips">
+            <button class="chip-btn" data-inst="让文案更精炼有力，每条不超过20字，增强高管汇报感">更精炼高管风</button>
+            <button class="chip-btn" data-inst="补充具体量化指标和业务场景细节，增强数据说服力">增强数据说服力</button>
+            <button class="chip-btn" data-inst="重写为更具感染力和故事性的产品发布会风格">发布会风格</button>
+            <button class="chip-btn" data-inst="将本页全部内容专业地翻译并润色为地道商务英文">转为商务英文</button>
+          </div>
+          <textarea id="polishInstruction" class="polish-input" rows="2" placeholder="输入自定义润色要求，例如：把三张卡片改成针对金融行业的案例…"></textarea>
+          <button id="btnAiPolish" class="btn btn-primary btn-block">AI 润色当前页</button>
+        </div>
+
+        <div class="inspector-section">
+          <h4>文档元信息</h4>
+          <div class="meta-fields">
+            <label>汇报人 / 机构 <input id="deckAuthorInput" type="text" placeholder="AI PPT 演示工坊"></label>
+            <label>日期 <input id="deckDateInput" type="text" placeholder="2026-12-20"></label>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- AI Config Modal -->
+  <div id="aiModalMask" class="modal-mask hidden">
+    <div class="modal-card modal-wide" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3>AI 多协议引擎配置（5 大协议 · 17 种预设）</h3>
+        <button id="btnCloseAiModal" class="btn btn-xs btn-ghost">关闭</button>
+      </div>
+      <div class="modal-body ai-modal-grid">
+        <div class="ai-presets-col">
+          <div class="col-caption">一键套用预设</div>
+          <div id="presetList" class="preset-list"></div>
+        </div>
+        <div class="ai-form-col">
+          <div class="form-grid-2">
+            <label>配置名称
+              <input id="profName" type="text" placeholder="DeepSeek">
+            </label>
+            <label>协议类型
+              <select id="profProtocol"></select>
+            </label>
+          </div>
+          <label class="field-block">接口地址 (Base URL)
+            <input id="profBaseUrl" type="text" placeholder="https://api.deepseek.com/v1">
+          </label>
+          <label class="field-block">API Key（本地 Ollama / LM Studio 可留空）
+            <input id="profApiKey" type="password" placeholder="sk-...">
+          </label>
+          <div class="field-block">
+            <div class="label-between">
+              <label for="profModel">模型 ID</label>
+              <button id="btnFetchModels" class="btn btn-xs btn-subtle">自动拉取模型列表</button>
+            </div>
+            <input id="profModel" type="text" list="modelHintsDatalist" placeholder="deepseek-chat">
+            <datalist id="modelHintsDatalist"></datalist>
+          </div>
+          <div class="form-grid-2">
+            <label>温度 (Temperature)
+              <input id="profTemp" type="number" step="0.05" min="0" max="1.5" value="0.65">
+            </label>
+            <label>最大输出 Token
+              <input id="profMaxTokens" type="number" step="256" min="512" max="32000" value="4096">
+            </label>
+          </div>
+          <label class="checkbox-row">
+            <input id="profStream" type="checkbox" checked>
+            <span>启用流式生成（实时查看 AI 思考与生成进度）</span>
+          </label>
+          <div id="aiTestResult" class="test-result hidden"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button id="btnTestConn" class="btn btn-subtle">测试连通性</button>
+        <div class="spacer"></div>
+        <button id="btnCancelAiModal" class="btn btn-ghost">取消</button>
+        <button id="btnSaveAiModal" class="btn btn-primary">保存并启用</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Presentation Preview Overlay -->
+  <div id="presentOverlay" class="present-overlay hidden">
+    <div class="present-stage">
+      <div id="presentCanvas" class="present-canvas"></div>
+    </div>
+    <div id="presentNotes" class="present-notes hidden"></div>
+    <div class="present-controls">
+      <button id="btnPresPrev" class="btn btn-xs btn-ghost">← 上一页</button>
+      <span id="presCounter" class="pres-counter">1 / 1</span>
+      <button id="btnPresNext" class="btn btn-xs btn-ghost">下一页 →</button>
+      <button id="btnPresNotes" class="btn btn-xs btn-ghost">演讲备注 (N)</button>
+      <button id="btnPresExit" class="btn btn-xs btn-danger">退出演示 (ESC)</button>
+    </div>
+  </div>
+
+  <script src="../kit/ui/kit.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

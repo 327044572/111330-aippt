@@ -1,0 +1,13 @@
+{
+  "id": "com.111330.aippt",
+  "name": "AI一键生成可编辑PPT演示工坊",
+  "version": "1.0.1",
+  "description": "输入主题、Markdown 笔记或文档文本，一键通过 AI 流式生成专业演示大纲与 100% 原生可编辑 PowerPoint / WPS (.pptx) 演示文稿。内置 5 大 AI 协议与 16 种模型预设、16 套精选视觉主题、8 种富排版母版（封面/目录/双栏对比/三卡片要点/数据 KPI 看板/时间轴/表格页/致谢封底）、16:9 所见即所得画布编辑器、演讲备注、单页 AI 润色、全屏放映及 HTML/Markdown 导出。",
+  "author": "111330.com",
+  "homepage": "https://111330.com",
+  "icon": "icon.png",
+  "standalone": true,
+  "main": "main.js",
+  "minAppVersion": "2.13.0",
+  "permissions": ["membership:read", "events:subscribe"]
+}
